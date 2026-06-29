@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Daily Documentaries</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="logo.png" type="icon">
+  <style>
+    /* ── Reset & Tokens ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #0d0d0d;
+      --dark:    #141414;
+      --surface: #1c1c1c;
+      --border:  #2a2a2a;
+      --green:   #4caf50;
+      --green-l: #81c784;
+      --white:   #f5f5f0;
+      --muted:   #888;
+      --sidebar: 220px;
+      --radius:  14px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      margin-left: var(--sidebar);
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    body.light {
+      --black:   #f5f5f0;
+      --dark:    #e8e8e2;
+      --surface: #ffffff;
+      --border:  #ddd;
+      --white:   #111;
+      --muted:   #666;
+    }
+
+    button { cursor: pointer; font-family: 'Inter', sans-serif; }
+    a { text-decoration: none; }
+
+    /* ── Sidebar ── */
+    #sidebar {
+      position: fixed;
+      left: 0; top: 0;
+      width: var(--sidebar);
+      height: 100vh;
+      background: var(--dark);
+      border-right: 1px solid var(--border);
+      padding: 28px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+      z-index: 200;
+    }
+
+    #sidebar .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      color: var(--green);
+      margin-bottom: 18px;
+      letter-spacing: 0.03em;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background: rgba(76,175,80,0.12);
+      color: var(--green);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Sticky Header ── */
+    #mainHeader {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--black);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: box-shadow 0.3s;
+    }
+
+    #mainHeader.scrolled {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    #mainHeader h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--white);
+      flex: 1;
+    }
+
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 6px 14px;
+    }
+
+    .search-wrap input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--white);
+      font-size: 14px;
+      width: 200px;
+    }
+
+    .search-wrap input::placeholder { color: var(--muted); }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      font-size: 18px;
+      padding: 6px;
+      border-radius: 8px;
+      transition: background 0.2s;
+      color: var(--white);
+    }
+    .icon-btn:hover { background: var(--surface); }
+
+    /* ── Social Bar ── */
+    .social-bar {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      background: var(--dark);
+      border-bottom: 1px solid var(--border);
+      padding: 10px;
+      flex-wrap: wrap;
+    }
+
+    .social-bar a {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .social-bar a:hover { color: var(--green); }
+
+    /* ── Hero Banner ── */
+    .hero {
+      position: relative;
+      height: 380px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: url('https://images.unsplash.com/photo-1506765515384-028b60a970df?w=1400&q=80') center/cover no-repeat;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0.8));
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+      padding: 20px;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    .hero-content h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 5vw, 46px);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .hero-content p {
+      color: rgba(255,255,255,0.8);
+      font-size: 16px;
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover {
+      background: var(--green-l);
+      transform: scale(1.04);
+    }
+
+    /* ── Section Title ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 32px 28px 14px;
+    }
+
+    .section-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .section-header a {
+      font-size: 13px;
+      color: var(--green);
+      font-weight: 500;
+    }
+
+    /* ── Card Row ── */
+    .row {
+      display: flex;
+      gap: 20px;
+      padding: 0 28px 28px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .row::-webkit-scrollbar { height: 5px; }
+    .row::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+    /* ── Card ── */
+    .card {
+      flex: 0 0 280px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: transform 0.35s, box-shadow 0.35s;
+      position: relative;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 16px 40px rgba(76,175,80,0.18);
+    }
+
+    .card:active { transform: scale(0.98); }
+
+    .card-image {
+      position: relative;
+      height: 180px;
+      overflow: hidden;
+    }
+
+    .card-image img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s;
+    }
+
+    .card:hover .card-image img { transform: scale(1.08); }
+
+    .gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85), transparent 60%);
+    }
+
+    .play-icon {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      font-size: 38px;
+      color: white;
+      opacity: 0;
+      transition: 0.3s;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      pointer-events: none;
+    }
+
+    .card:hover .play-icon {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .badge {
+      position: absolute;
+      top: 10px; left: 10px;
+      background: linear-gradient(45deg, #2e7d32, #66bb6a);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .card-content { padding: 14px 16px 16px; }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--white);
+      line-height: 1.3;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .btn-group { display: flex; gap: 8px; }
+
+    .watch-btn {
+      flex: 1;
+      background: linear-gradient(135deg, #2e7d32, #66bb6a);
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .watch-btn:hover { opacity: 0.88; transform: scale(1.03); }
+
+    .like-btn {
+      background: var(--border);
+      border: none;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+    .like-btn:hover { background: #3a3a3a; }
+
+    /* ── Locked card ── */
+    .card.locked .card-image img { filter: blur(2px); }
+
+    .premium-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.68);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: var(--radius);
+      gap: 8px;
+    }
+
+    .premium-overlay span {
+      font-size: 12px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.7);
+    }
+
+    /* ── About / Pricing sections ── */
+    .text-section {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 48px 28px;
+      text-align: center;
+    }
+
+    .text-section h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      margin-bottom: 14px;
+    }
+
+    .text-section p {
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    /* ── Plan Cards ── */
+    .plans {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 0 28px 48px;
+    }
+
+    .plan-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      width: 240px;
+      text-align: center;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .plan-card.featured {
+      border-color: var(--green);
+      transform: scale(1.04);
+    }
+
+    .plan-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .plan-card .price {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--green);
+      margin: 12px 0;
+    }
+
+    .plan-card .price small {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .plan-card ul {
+      list-style: none;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 14px 0 20px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .plan-card ul li::before { content: '✓  '; color: var(--green); font-weight: 700; }
+
+    /* ── Mobile Money Modal ── */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 500;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px 28px;
+      max-width: 360px;
+      width: 90%;
+      text-align: center;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .modal h2 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 10px; }
+    .modal p { color: var(--muted); font-size: 14px; margin-bottom: 6px; }
+    .modal .phone { font-size: 26px; font-weight: 800; color: var(--green); margin: 10px 0; }
+    .modal .amount { font-size: 18px; font-weight: 700; margin-bottom: 18px; }
+
+    .modal input {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--dark);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--white);
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .modal input:focus { border-color: var(--green); }
+
+    .modal-btns { display: flex; gap: 10px; }
+    .modal-btns button { flex: 1; padding: 10px; border-radius: 9px; font-size: 14px; font-weight: 600; }
+    .btn-confirm { background: var(--green); color: white; border: none; }
+    .btn-cancel  { background: var(--border); color: var(--white); border: none; }
+
+    /* ── Dashboard ── */
+    #dashboard {
+      display: none;
+      position: fixed;
+      top: 60px; right: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      width: 240px;
+      z-index: 300;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      animation: fadeUp 0.3s ease;
+    }
+
+    #dashboard h3 { font-size: 16px; margin-bottom: 12px; }
+    #dashboard p  { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    #dashboard .close-dash { background: none; border: none; float: right; font-size: 18px; color: var(--muted); }
+
+    /* ── Video section ── */
+    .video-grid {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 0 28px 48px;
+    }
+
+    .video-grid iframe {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      width: 360px;
+      height: 220px;
+    }
+
+    /* ── Categories ── */
+    .cat-grid {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 0 28px 48px;
+    }
+
+    .cat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+      color: var(--white);
+    }
+    .cat-pill:hover {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(76,175,80,0.08);
+    }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--dark);
+      border-top: 1px solid var(--border);
+      padding: 40px 28px;
+      text-align: center;
+    }
+
+    footer h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    footer p { color: var(--muted); font-size: 14px; margin-bottom: 5px; }
+    footer a { color: var(--green); }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      body { margin-left: 0; }
+
+      #sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 12px;
+        gap: 4px;
+      }
+
+      #sidebar .brand { width: 100%; margin-bottom: 8px; }
+
+      .nav-item { flex: 1 0 auto; justify-content: center; padding: 8px 10px; }
+
+      .card { flex: 0 0 240px; }
+
+      .video-grid iframe { width: 100%; }
+
+      #mainHeader h1 { font-size: 17px; }
+
+      .search-wrap input { width: 130px; }
+
+      .plans { flex-direction: column; align-items: center; }
+      .plan-card.featured { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<div id="sidebar">
+  <div class="brand">🎬 Daily Documentaries</div>
+  <button class="nav-item active" onclick="goTo('home')">🏠 Home</button>
+  <button class="nav-item" onclick="goTo('nature')">🌍 Nature</button>
+  <button class="nav-item" onclick="goTo('science')">🚀 Science</button>
+  <button class="nav-item" onclick="goTo('culture')">🎭 Culture</button>
+  <button class="nav-item" onclick="goTo('trending')">🔥 Trending</button>
+  <div class="sidebar-footer">
+    <button class="nav-item" onclick="openDashboard()">👤 Dashboard</button>
+    <button class="nav-item" onclick="openPremium()">⭐ Go Premium</button>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD DROPDOWN ══ -->
+<div id="dashboard">
+  <button class="close-dash" onclick="closeDashboard()">✕</button>
+  <h3>👤 Your Dashboard</h3>
+  <p id="welcomeMsg">Not signed in</p>
+  <p>📺 Videos watched: <strong id="watchCount">0</strong></p>
+  <p id="premiumStatus"></p>
+</div>
+
+<!-- ══ STICKY HEADER ══ -->
+<header id="mainHeader">
+  <h1>The Daily Documentaries</h1>
+  <div class="search-wrap">
+    <span style="color:var(--muted)">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search documentaries…" oninput="searchCards()">
+  </div>
+  <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme">🌗</button>
+</header>
+
+<!-- ══ SOCIAL BAR ══ -->
+<div class="social-bar">
+  <a href="https://instagram.com/mooran__75" target="_blank" rel="noopener">📸 Instagram</a>
+  <a href="https://facebook.com" target="_blank" rel="noopener">📘 Facebook</a>
+  <a href="https://tiktok.com" target="_blank" rel="noopener">🎵 TikTok</a>
+  <a href="https://youtube.com" target="_blank" rel="noopener">▶ YouTube</a>
+</div>
+
+<!-- ══ HERO ══ -->
+<section id="home">
+  <div class="hero">
+    <div class="hero-content">
+      <h2>Documentaries That Change How You See the World</h2>
+      <p>Hundreds of curated films covering nature, science, culture, and beyond — all in one place.</p>
+      <button class="btn-primary" onclick="goTo('trending')">▶ Start Watching</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ABOUT ══ -->
+<section>
+  <div class="text-section">
+    <h2>Welcome to The Daily Documentaries 🌍</h2>
+    <p>A modern streaming platform for educational and real-world documentaries. Our mission is to inform, inspire, and connect people through real-world stories that matter.</p>
+    <p>From climate change and wildlife survival to space exploration and human history, we provide high-quality content that expands knowledge and deepens understanding of our world.</p>
+  </div>
+</section>
+
+<!-- ══ CATEGORIES ══ -->
+<section>
+  <div class="section-header"><h2>Browse by Category</h2></div>
+  <div class="cat-grid">
+    <button class="cat-pill" onclick="goTo('nature')">🌿 Nature</button>
+    <button class="cat-pill" onclick="goTo('science')">🔬 Science</button>
+    <button class="cat-pill" onclick="goTo('culture')">🎭 Culture</button>
+    <button class="cat-pill" onclick="goTo('trending')">🔥 Trending</button>
+    <button class="cat-pill">🏛 History</button>
+    <button class="cat-pill" onclick="goTo('realstories')">🎥 Real Stories</button>
+  </div>
+</section>
+
+<!-- ══ TRENDING ══ -->
+<section id="trending">
+  <div class="section-header">
+    <h2>🔥 Trending Now</h2>
+    <a href="#">See all →</a>
+  </div>
+  <div class="row">
+
+    <!-- Card 1 – Free -->
+    <div class="card">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80" alt="Climate Change">
+        <div class="gradient"></div>
+        <div class="play-icon">▶</div>
+        <span class="badge">Environment</span>
+      </div>
+      <div class="card-content">
+        <h3>Climate Change: The Global Crisis</h3>
+        <p class="meta">1h 30min · 2025 · HD</p>
+        <p class="desc">Explore the devastating effects of climate change and how it is reshaping our planet.</p>
+        <div class="btn-group">
+          <button class="watch-btn" onclick="openVideo('climate.html')">▶ Watch</button>
+          <button class="like-btn" onclick="likeCard(this)" title="Like">❤️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 – Premium -->
+    <div class="card locked">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=600&q=80" alt="Journey to Mars">
+        <div class="gradient"></div>
+        <div class="play-icon">▶</div>
+        <span class="badge">Space</span>
+        <div class="premium-overlay">🔒 Premium<span>Upgrade to watch</span></div>
+      </div>
+      <div class="card-content">
+        <h3>🚀 Journey to Mars</h3>
+        <p class="meta">2h 10min · 2024 · HD</p>
+        <p class="desc">A deep exploration into humanity's ambition to colonize Mars, with real scientists and future missions.</p>
+        <div class="btn-group">
+          <button class="watch-btn" onclick="checkAccess('journey-to-mars.html')">▶ Watch</button>
+          <button class="like-btn" onclick="likeCard(this)" title="Like">❤️</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3 – Premium -->
+    <div class="card locked">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1474511320723-9a56873867b5?w=600&q=80" alt="Wildlife Secrets">
+        <div class="gradient"></div>
+        <div class="play-icon">▶</div>
+        <span class="badge">Nature</span>
+        <div class="premium-overlay">🔒 Premium<span>Upgrade to watch</span></div>
+      </div>
+      <div class="card-content">
+        <h3>🐘 Wildlife Secrets</h3>
+        <p class="meta">1h 45min · 2023 · HD</p>
+        <p class="desc">Discover hidden animal behaviors and how wildlife survives in extreme environments.</p>
+        <div class="btn-group">
+          <button class="watch-btn" onclick="checkAccess('wildlife.html')">▶ Watch</button>
+          <button class="like-btn" onclick="likeCard(this)" title="Like">❤️</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ NATURE ══ -->
+<section id="nature">
+  <div class="section-header">
+    <h2>🌍 Nature</h2>
+    <a href="#">See all →</a>
+  </div>
+  <div class="row">
+
+    <div class="card">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80" alt="Deep Forest">
+        <div class="gradient"></div>
+        <div class="play-icon">▶</div>
+        <span class="badge">Nature</span>
+      </div>
+      <div class="card-content">
+        <h3>🌲 The Hidden Forest</h3>
+        <p class="meta">58min · 2024 · HD</p>
+        <p class="desc">Journey into the world's oldest and most biodiverse rainforests.</p>
+        <div class="btn-group">
+          <button class="watch-btn" onclick="openVideo('forest.html')">▶ Watch</button>
+          <button class="like-btn" onclick="likeCard(this)">❤️</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card locked">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?w=600&q=80" alt="Ocean Depths">
+        <div class="gradient"></div>
+        <div class="play-icon">▶</div>
+        <span class="badge">Ocean</span>
+        <div class="premium-overlay">🔒 Premium<span>Upgrade to watch</span></div>
+      </div>
+      <div class="card-content">
+        <h3>🌊 Ocean Depths</h3>
+        <p class="meta">1h 20min · 2025 · 4K</p>
+        <p class="desc">Explore the mysterious creatures living miles beneath the ocean surface.</p>
+        <div class="btn-group">
+          <button class="watch-btn" onclick="checkAccess('ocean.html')">▶ Watch</button>
+          <button class="like-btn" onclick="likeCard(this)">❤️</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ SCIENCE ══ -->
+<section id="science">
+  <div class="section-header">
+    <h2>🚀 Science</h2>
+    <a href="#">See all →</a>
+  </div>
+  <div class="row">
+
+    <div class="card">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=600&q=80" alt="Universe">
+        <div class="gradient"></div>
+        <div class="play-icon">▶</div>
+        <span class="badge">Space</span>
+      </div>
+      <div class="card-content">
+        <h3>🌌 Origins of the Universe</h3>
+        <p class="meta">1h 10min · 2025 · HD</p>
+        <p class="desc">The Big Bang, black holes, and humanity's place in the cosmos.</p>
+        <div class="btn-group">
+          <button class="watch-btn" onclick="openVideo('universe.html')">▶ Watch</button>
+          <button class="like-btn" onclick="likeCard(this)">❤️</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card locked">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&q=80" alt="AI Revolution">
+        <div class="gradient"></div>
+        <div class="play-icon">▶</div>
+        <span class="badge">Technology</span>
+        <div class="premium-overlay">🔒 Premium<span>Upgrade to watch</span></div>
+      </div>
+      <div class="card-content">
+        <h3>🤖 The AI Revolution</h3>
+        <p class="meta">1h 35min · 2026 · HD</p>
+        <p class="desc">How artificial intelligence is quietly reshaping civilization.</p>
+        <div class="btn-group">
+          <button class="watch-btn" onclick="checkAccess('ai.html')">▶ Watch</button>
+          <button class="like-btn" onclick="likeCard(this)">❤️</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ CULTURE ══ -->
+<section id="culture">
+  <div class="section-header">
+    <h2>🎭 Culture</h2>
+    <a href="#">See all →</a>
+  </div>
+  <div class="row">
+
+    <div class="card">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1491557345352-5929e343eb89?w=600&q=80" alt="Ancient Cities">
+        <div class="gradient"></div>
+        <div class="play-icon">▶</div>
+        <span class="badge">History</span>
+      </div>
+      <div class="card-content">
+        <h3>🏛 Lost Ancient Cities</h3>
+        <p class="meta">1h 5min · 2024 · HD</p>
+        <p class="desc">Uncovering the ruins and secrets of civilizations swallowed by time.</p>
+        <div class="btn-group">
+          <button class="watch-btn" onclick="openVideo('cities.html')">▶ Watch</button>
+          <button class="like-btn" onclick="likeCard(this)">❤️</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card locked">
+      <div class="card-image">
+        <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&q=80" alt="Street Stories">
+        <div class="gradient"></div>
+        <div class="play-icon">▶</div>
+        <span class="badge">Real Stories</span>
+        <div class="premium-overlay">🔒 Premium<span>Upgrade to watch</span></div>
+      </div>
+      <div class="card-content">
+        <h3>🎙 Street Stories</h3>
+        <p class="meta">45min · 2025 · HD</p>
+        <p class="desc">Unscripted portraits of everyday people whose lives will move you.</p>
+        <div class="btn-group">
+          <button class="watch-btn" onclick="checkAccess('streets.html')">▶ Watch</button>
+          <button class="like-btn" onclick="likeCard(this)">❤️</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ WATCH FREE ══ -->
+<section>
+  <div class="section-header"><h2>🎬 Watch Free Now</h2></div>
+  <div class="video-grid">
+    <iframe src="https://www.youtube.com/embed/7e90gBu4pas.mp4" allowfullscreen title="Documentary 1" loading="lazy"></iframe>
+    <iframe src="https://www.youtube.com/embed/b6m2V9Y0o5g" allowfullscreen title="Documentary 2" loading="lazy"></iframe>
+  </div>
+</section>
+
+
+<!-- ══ PRICING ══ -->
+<section>
+  <div class="text-section">
+    <h2>Choose Your Plan</h2>
+    <p>Start free. Upgrade when you're ready for unlimited access.</p>
+  </div>
+  <div class="plans">
+    <div class="plan-card">
+      <h3>Free</h3>
+      <div class="price">0 <small>RWF/mo</small></div>
+      <ul>
+        <li>Select free documentaries</li>
+        <li>Standard quality</li>
+        <li>Community access</li>
+      </ul>
+      <button class="watch-btn" style="width:100%; padding:10px;">Get Started</button>
+    </div>
+    <div class="plan-card featured">
+      <h3>⭐ Premium</h3>
+      <div class="price">1,517 <small>RWF/mo</small></div>
+      <ul>
+        <li>All documentaries unlocked</li>
+        <li>HD &amp; 4K quality</li>
+        <li>Download for offline</li>
+        <li>Early access to new releases</li>
+        <li>Comment &amp; interact</li>
+      </ul>
+      <button class="btn-primary" style="width:100%; padding:10px;" onclick="openPremium()">Upgrade Now 🚀</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PREMIUM MODAL (payment options) ══ -->
+<div class="modal-backdrop" id="premiumModal">
+  <div class="modal">
+    <h2>🔒 Go Premium</h2>
+    <p>Unlock all documentaries and features.</p>
+    <br>
+    <button class="btn-primary" style="width:100%; margin-bottom:10px;" onclick="openMoMo()">📱 Pay with Mobile Money</button>
+    <button class="btn-primary" style="width:100%; background: #5469d4; margin-bottom:14px;" onclick="pay()">💳 Pay with Card</button>
+    <button class="btn-cancel" style="width:100%;" onclick="closePremium()">Cancel</button>
+  </div>
+</div>
+
+<!-- ══ MOBILE MONEY MODAL ══ -->
+<div class="modal-backdrop" id="momoModal">
+  <div class="modal">
+    <h2>📱 Mobile Money</h2>
+    <p>Send payment to:</p>
+    <div class="phone">+250 737 795 757</div>
+    <div class="amount">Amount: <strong style="color:var(--green)">1,517 RWF</strong></div>
+    <p id="premiumStatusModal" style="color:var(--green); margin-bottom:10px;"></p>
+    <input id="payerName" placeholder="Enter your name after paying">
+    <div class="modal-btns">
+      <button class="btn-confirm" onclick="confirmPayment()">I Have Paid ✅</button>
+      <button class="btn-cancel"  onclick="closeMoMo()">Cancel ❌</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <h3>The Daily Documentaries</h3>
+  <p>Discover stories that educate, inspire, and transform the world.</p>
+  <p style="margin-top:10px;">Contact: <a href="mailto:giranezahubert@gmail.com">giranezahubert@gmail.com</a></p>
+  <p style="margin-top:16px; font-size:12px; color:var(--muted);">© 2026 The Daily Documentaries · All Rights Reserved</p>
+</footer>
+
+<!-- ══ SUPABASE ══ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script>
+// ── Supabase (replace with your real keys) ──
+const supabaseClient = supabase.createClient("YOUR_URL", "YOUR_ANON_KEY");
+
+// ── Theme ──
+function toggleTheme() {
+  document.body.classList.toggle("light");
+}
+
+// ── Scroll effects ──
+window.addEventListener("scroll", () => {
+  document.getElementById("mainHeader").classList.toggle("scrolled", window.scrollY > 50);
+
+  // Sidebar active highlight
+  document.querySelectorAll("section[id]").forEach(sec => {
+    const top    = window.scrollY + 80;
+    const offset = sec.offsetTop;
+    const height = sec.offsetHeight;
+    const btn    = document.querySelector(`#sidebar button[onclick*="'${sec.id}'"]`);
+    if (btn) btn.classList.toggle("active", top >= offset && top < offset + height);
+  });
+});
+
+// ── Navigation ──
+function goTo(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+}
+
+// ── Dashboard ──
+function openDashboard()  { document.getElementById("dashboard").style.display = "block"; }
+function closeDashboard() { document.getElementById("dashboard").style.display = "none"; }
+
+// ── Premium modal ──
+function openPremium(msg) {
+  document.getElementById("premiumModal").classList.add("open");
+}
+function closePremium() {
+  document.getElementById("premiumModal").classList.remove("open");
+}
+
+// ── MoMo modal ──
+function openMoMo() {
+  closePremium();
+  document.getElementById("momoModal").classList.add("open");
+  const status = localStorage.getItem("paidUser") === "true" ? "✅ Premium Active" : "";
+  document.getElementById("premiumStatusModal").innerText = status;
+}
+function closeMoMo() {
+  document.getElementById("momoModal").classList.remove("open");
+}
+
+function confirmPayment() {
+  const name = document.getElementById("payerName").value.trim();
+  if (!name) { alert("Please enter your name."); return; }
+  localStorage.setItem("paidUser", "true");
+  localStorage.setItem("user", name);
+  alert(`Thank you, ${name}! Premium is now unlocked. 🎉`);
+  closeMoMo();
+  unlockUI();
+  showUser();
+}
+
+// ── Card payment (Stripe) ──
+function pay() {
+  closePremium();
+  window.location.href = "https://buy.stripe.com/test_9B63co4A9cuu5C167Yd3i00";
+}
+
+// ── Unlock premium cards ──
+function unlockUI() {
+  if (localStorage.getItem("paidUser") !== "true") return;
+  document.querySelectorAll(".card.locked").forEach(card => {
+    card.classList.remove("locked");
+  });
+  document.querySelectorAll(".premium-overlay").forEach(el => {
+    el.style.display = "none";
+  });
+}
+
+// ── Access check ──
+function checkAccess(page) {
+  if (localStorage.getItem("paidUser") === "true") {
+    openVideo(page);
+  } else {
+    openPremium();
+  }
+}
+
+// ── Watch & track ──
+function openVideo(page) {
+  let count = parseInt(localStorage.getItem("watchCount") || 0) + 1;
+  localStorage.setItem("watchCount", count);
+  document.getElementById("watchCount").innerText = count;
+  window.location.href = page;
+}
+
+// ── Likes (local) ──
+function likeCard(btn) {
+  btn.style.background = "#c0392b";
+  btn.style.color = "white";
+}
+
+// ── Search ──
+function searchCards() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  document.querySelectorAll(".card").forEach(card => {
+    card.style.display = card.innerText.toLowerCase().includes(q) ? "" : "none";
+  });
+}
+
+// ── User ──
+function showUser() {
+  const user = localStorage.getItem("user");
+  const paid = localStorage.getItem("paidUser") === "true";
+  document.getElementById("welcomeMsg").innerText = user ? `Welcome, ${user} 👋` : "Not signed in";
+  document.getElementById("premiumStatus").innerText = paid ? "✅ Premium Active" : "Free plan";
+  document.getElementById("watchCount").innerText = localStorage.getItem("watchCount") || 0;
+}
+
+// ── Init ──
+window.onload = function () {
+  showUser();
+  unlockUI();
+};
+</script>
+</body>
+</html>
